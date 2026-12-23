@@ -38,21 +38,14 @@ function getBranchUrl(baseUrl: string, branch: string): string {
     return `${baseUrl}/tree/${branch}`
 }
 
-async function openUrl(url: string, cmuxCli?: string, hasCli?: boolean) {
-    if (cmuxCli && hasCli) {
-        Bun.spawn([cmuxCli, 'browser', 'open-split', '--focus', 'true', url])
-    } else {
-        await open(url)
-    }
+async function openUrl(url: string) {
+    await open(url)
 }
 
 async function action() {
-    const cmuxCli = Bun.env.CMUX_BUNDLED_CLI_PATH
-
-    const [branchResult, rawResult, hasCli] = await Promise.all([
+    const [branchResult, rawResult] = await Promise.all([
         $`git rev-parse --abbrev-ref HEAD`,
         $`git remote -v`,
-        cmuxCli ? Bun.file(cmuxCli).exists() : Promise.resolve(false)
     ])
 
     const branch = branchResult.trim()
@@ -77,11 +70,11 @@ async function action() {
         })
 
         const urlToOpen = getBranchUrl(convertToHttpUrl(ans), branch)
-        await openUrl(urlToOpen, cmuxCli, hasCli)
+        await openUrl(urlToOpen)
     } else {
         const gitUrl = unique[0].split(' ').pop()?.trim()!
         const urlToOpen = getBranchUrl(convertToHttpUrl(gitUrl), branch)
-        await openUrl(urlToOpen, cmuxCli, hasCli)
+        await openUrl(urlToOpen)
     }
 }
 
